@@ -2,7 +2,7 @@
 
 This repository contains R scripts designed to automate the downloading, processing, and annotation (of point coordinates) of **CLCplus Backbone** land cover data from the Copernicus Land Monitoring Service. 
 
-Because the CLCplus Backbone raster has a high resolution (10m), the files are too large to download for large geographic areas (e.g., Europe) in a single request. These scripts solve this by splitting the area of interest into manageable "chunks" (tiles), downloading them sequentially via the WEkEO API, and creating a memory-efficient workflow to annotate GPS tracking data with land use types.
+Because the CLCplus Backbone raster has a high resolution (10m), the files are too large to download for large geographic areas (e.g., Europe) in a single request. These scripts solve this by splitting the area of interest into manageable "chunks" (tiles), downloading them sequentially via the WEkEO API, and creating a memory-efficient workflow to annotate GPS tracking data with land use types. For further information, also check the WEkEO [hands-on introduction](https://github.com/wekeo/wekeo4land/tree/main) to Copernicus Land Monitoring Service (CLMS) data access.
 
 ##  About the Data
 **CLCplus Backbone** is the new baseline land cover product for Europe. It provides comprehensive, seamless, and accurate land cover information for multiple domains, including environmental monitoring, land use planning, and climate change assessment. It complements the well-known CORINE Land Cover time series by offering higher thematic detail and consistency.
