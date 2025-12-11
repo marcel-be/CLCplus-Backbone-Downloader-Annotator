@@ -1,6 +1,6 @@
 # CLCplus Backbone Downloader & Annotator
 
-This repository contains R scripts designed to automate the downloading, processing, and annotation of **CLCplus Backbone** land cover data from the Copernicus Land Monitoring Service. 
+This repository contains R scripts designed to automate the downloading, processing, and annotation (of point coordinates) of **CLCplus Backbone** land cover data from the Copernicus Land Monitoring Service. 
 
 Because the CLCplus Backbone raster has a high resolution (10m), the files are too large to download for large geographic areas (e.g., Europe) in a single request. These scripts solve this by splitting the area of interest into manageable "chunks" (tiles), downloading them sequentially via the WEkEO API, and creating a memory-efficient workflow to annotate GPS tracking data with land use types.
 
