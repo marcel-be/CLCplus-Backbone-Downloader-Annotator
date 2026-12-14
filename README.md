@@ -102,22 +102,24 @@ No points are removed, and the rows keep their order. The number of points outsi
 
 ## Land-cover classes
 
-| Code | `landcover_class` | Description |
-| :--- | :--- | :--- |
-| 1 | `sealed` | Sealed (buildings, roads, other artificial surfaces) |
-| 2 | `needle_leaved_trees` | Woody - needle-leaved trees |
-| 3 | `broadleaved_deciduous_trees` | Woody - broadleaved deciduous trees |
-| 4 | `broadleaved_evergreen_trees` | Woody - broadleaved evergreen trees |
-| 5 | `low_growing_woody_plants` | Low-growing woody plants (bushes, shrubs) |
-| 6 | `permanent_herbaceous` | Permanent herbaceous (grassland, meadows) |
-| 7 | `periodically_herbaceous` | Periodically herbaceous (mainly arable land) |
-| 8 | `lichens_and_mosses` | Lichens and mosses |
-| 9 | `non_and_sparsely_vegetated` | Non- and sparsely vegetated |
-| 10 | `water` | Water |
-| 11 | `snow_and_ice` | Snow and ice |
-| 253 | `coastal_seawater_buffer` | technical code, not land cover |
-| 254 | `outside_area` | technical code, not land cover |
-| 255 | `no_data` | technical code, not land cover |
+| Code | `landcover_class` |
+| :--- | :--- |
+| 1 | `sealed` |
+| 2 | `needle_leaved_trees` |
+| 3 | `broadleaved_deciduous_trees` |
+| 4 | `broadleaved_evergreen_trees` |
+| 5 | `low_growing_woody_plants` |
+| 6 | `permanent_herbaceous` |
+| 7 | `periodically_herbaceous` |
+| 8 | `lichens_and_mosses` |
+| 9 | `non_and_sparsely_vegetated` |
+| 10 | `water` |
+| 11 | `snow_and_ice` |
+| 253 | `coastal_seawater_buffer` |
+| 254 | `outside_area` |
+| 255 | `no_data` |
+
+The codes 253-255 are technical codes, not land cover.
 
 ## Good to know
 

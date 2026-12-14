@@ -35,21 +35,21 @@ library(dplyr, warn.conflicts = FALSE)
 #' Raster values (codes) and class names: 11 classes plus three technical codes (253-255), which
 #' are not land cover.
 clcplus_classes <- tribble(
-  ~code, ~class,                        ~description,
-  1,     "sealed",                      "Sealed (buildings, roads, other artificial surfaces)",
-  2,     "needle_leaved_trees",         "Woody - needle-leaved trees",
-  3,     "broadleaved_deciduous_trees", "Woody - broadleaved deciduous trees",
-  4,     "broadleaved_evergreen_trees", "Woody - broadleaved evergreen trees",
-  5,     "low_growing_woody_plants",    "Low-growing woody plants (bushes, shrubs)",
-  6,     "permanent_herbaceous",        "Permanent herbaceous (grassland, meadows)",
-  7,     "periodically_herbaceous",     "Periodically herbaceous (mainly arable land)",
-  8,     "lichens_and_mosses",          "Lichens and mosses",
-  9,     "non_and_sparsely_vegetated",  "Non- and sparsely vegetated",
-  10,    "water",                       "Water",
-  11,    "snow_and_ice",                "Snow and ice",
-  253,   "coastal_seawater_buffer",     "Coastal seawater buffer (technical)",
-  254,   "outside_area",                "Outside area (technical)",
-  255,   "no_data",                     "No data (technical)"
+  ~code, ~class,
+  1,     "sealed",
+  2,     "needle_leaved_trees",
+  3,     "broadleaved_deciduous_trees",
+  4,     "broadleaved_evergreen_trees",
+  5,     "low_growing_woody_plants",
+  6,     "permanent_herbaceous",
+  7,     "periodically_herbaceous",
+  8,     "lichens_and_mosses",
+  9,     "non_and_sparsely_vegetated",
+  10,    "water",
+  11,    "snow_and_ice",
+  253,   "coastal_seawater_buffer",
+  254,   "outside_area",
+  255,   "no_data"
 )
 
 
