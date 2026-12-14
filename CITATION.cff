@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "CLCplus-Backbone-Downloader-Annotator: CLCplus Backbone land cover for GPS tracking data"
+abstract: >-
+  R scripts to download the CLCplus Backbone land-cover map of the
+  Copernicus Land Monitoring Service (Europe, 10 m) via the WEkEO API and to
+  annotate GPS tracking data (plain CSV files / data frames) with the
+  land-cover class at each position.
+authors:
+  - family-names: Becker
+    given-names: Marcel
+repository-code: "https://github.com/marcel-be/CLCplus-Backbone-Downloader-Annotator"
+license: GPL-3.0-only
+keywords:
+  - CLCplus Backbone
+  - land cover
+  - Copernicus
+  - WEkEO
+  - GPS tracking
+  - movement ecology
+  - annotation
+  - R

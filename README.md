@@ -133,3 +133,11 @@ Land-cover data: Copernicus Land Monitoring Service, 2025. CLCplus Backbone 2023
 The download uses the WEkEO Harmonised Data Access API and the R package [hdar](https://cran.r-project.org/package=hdar).
 
 **Related:** [ERA5-Data-Annotation](https://github.com/marcel-be/ERA5-Data-Annotation) annotates GPS data with weather data in the same way.
+
+## How to cite
+
+Becker, M. (2026). CLCplus-Backbone-Downloader-Annotator: CLCplus Backbone land cover for GPS tracking data. https://github.com/marcel-be/CLCplus-Backbone-Downloader-Annotator
+
+## License
+
+This repository is licensed under the **GNU General Public License v3.0** (see `LICENSE`).
