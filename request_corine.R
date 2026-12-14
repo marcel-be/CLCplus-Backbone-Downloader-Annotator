@@ -1,58 +1,71 @@
-#### Download Corine data: CLCplus Backbone (raster 10 m) ####
-## Download from WEkEO
-## Tutorial to use the hdar package for accessing the WEkEO HDA API in R: https://help.wekeo.eu/en/articles/7035318-how-to-use-the-hdar-package-for-accessing-the-wekeo-hda-api-in-r
-## Raster has resolution of 10m --> due to the huge size the data has to be downloaded in chunks
+##########################################################################################################
+# Download CLCplus Backbone land cover (raster, 10 m) from WEkEO
+#
+# Before the first download (see README):
+# - create a free WEkEO account (https://www.wekeo.eu)
+# - store user name and password in the file .Renviron (never in this script)
+# - accept the licences once (see below)
 
-if(!require("hdar")){install.packages("hdar")}
-library(hdar)
-
-setwd("...")
-source(paste0(getwd(), "/path/to/your/data/corine_function_libs"))
-
-#### Subset Europe into chunks that are processed seperately ####
-## split Area of interest (Spain to Germany) into many subset-raster, otherwise the download will fail (raster gets to big)
-
-# main bounding box for e.g. Europe
-# set coordinates as you wish
-main_bbox <- list(
-  west = -10.056291020998607,
-  south = 36.305014806711625,
-  east = 16.994934141601263,
-  north = 54.42462181720477
-)
-# create df with many tiles that will be downloaded separately (reduce overall download size)
-# to more cols and rows the smaller each chunk
-bbox_df <-bbox_create(
-  main_bbox = main_bbox,
-  num_cols = 24,
-  num_rows = 16
-) #dataframe that has a column for the tile ID (number of tiles are num_cols * num_rows) and the respective boundaries (north, south, west, east) for each tile. This df will be passed on to download function
+library(data.table, warn.conflicts = FALSE)   # only for fread(): much faster than read.csv() for large files
+source("corine_function_libs.r")              # path to the function file
 
 
-#### Download the data ####
-## Download from WEkEO
-## check WEkEO Help Center
-username <- "YourUsername"
-password <- "*********" # Redacted
-client <- Client$new(username, password)
-client$get_token()
-client$terms_and_conditions(term_id = 'all')
-options(wekeo_accept_disclaimer = TRUE)
+#### 1. Settings ####
 
-output_directory <- paste0(getwd(),"/path/to/your/data/")
+# >>> ADJUST:
+# Your GPS data (CSV). Only used to find the area to download.
+gps_csv <- "path/to/your/tracking_data.csv"
 
-# Perform the initial download and one retry for any failures.
-final_failures <- download_wekeo_data(
-  bbox_df = bbox_df,
-  client = client,
-  output_dir = output_directory,
-  retries = 1, # change if number of failed downloads remain high
-  delay_seconds = 120
+# >>> ADJUST:
+# Names of your longitude and latitude column (WGS84), in this order.
+coords_cols <- c(
+  "location_long",
+  "location_lat"
 )
 
+# >>> ADJUST:
+# Buffer around the GPS points in km.
+buffer_km <- 30
 
-if (length(final_failures) == 0) {
-  cat("\nFinal status: All downloads were successful.\n")
-} else {
-  cat("\nFinal status: There are", length(final_failures), "unresolved failed downloads.\n")
-}
+# >>> ADJUST:
+# Reference year of the map: 2018, 2021 or 2023.
+# 2023 is delivered as small tiles (fast, recommended).
+# 2018 and 2021 are delivered as ONE file for the whole of Europe (7-9 GB).
+# They need hours and at least 10 GB of free disk space.
+year <- 2023
+
+# >>> ADJUST:
+# Folder for the downloaded files. Use one folder per year.
+output_dir <- paste0("path/to/your/data/clcplus_", year)
+
+
+#### 2. Area to download (bounding box) ####
+
+## Default: the box around all GPS points plus the buffer.
+## Check the printed box: a few wrong GPS points (e.g. at 0/0) make it much too large.
+track_data <- fread(gps_csv, select = coords_cols)
+bbox <- get_bbox(track_data, coords_cols = coords_cols, buffer_km = buffer_km)
+
+## Optional: enter the box by hand instead (degrees, WGS84).
+## Then the two lines above are not needed. Example: Hesse (Germany)
+# bbox <- c(west = 7.5, south = 49.2, east = 10.5, north = 51.8)
+
+
+#### 3. Download ####
+
+client <- wekeo_client()   # logs in with WEKEO_USER / WEKEO_PASSWORD from .Renviron
+
+## ONCE per WEkEO account: read and accept the licences. Run these two lines in the console:
+# client$show_terms()
+# client$terms_and_conditions(term_id = "all")
+
+## Files that are already in the folder are skipped. After an interruption, simply run it again.
+file_status <- download_clcplus(
+  client,
+  bbox          = bbox,
+  output_dir    = output_dir,
+  year          = year,
+  retries       = 2,     # how often failed files are tried again
+  delay_seconds = 120    # pause before failed files are tried again
+)
+file_status

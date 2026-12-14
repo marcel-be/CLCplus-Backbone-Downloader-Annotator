@@ -1,76 +1,79 @@
-#######################################################################################################
-#### extracting layer-label (land-use-type) from raster files (CLCplus Backbone) for each GPS-datapoint 
-#### Add landscape type to each GPS-fix
-#######################################################################################################
+##########################################################################################################
+# Annotate GPS data with the land cover (CLCplus Backbone, 10 m)
+#
+# The land-cover files must be downloaded first (see request_corine.R).
+# Every GPS point gets the class of the 10 m cell in which it lies.
 
-library(terra)
-library(data.table)
-library(sf)
-library(dplyr)
-
-setwd("...")
-
-## create list of all corine raster files
-data_folder <- paste0(getwd(),"/path/to/your/data/corine_CLCplus_Backbone/")
-tif_files <- list.files(path = data_folder, pattern = "\\.tif$", full.names = TRUE, ignore.case = TRUE)
-
-## creating a SpatRasterCollection to create a VRT (Virtual Raster). 
-# This is much faster than combining all raster files into one big raster
-# the VRT is not loaded into local memory
-vrt_path <- file.path(data_folder, "europe_mosaic.vrt")
-vrt(tif_files, vrt_path, overwrite=TRUE)
-
-# europe_raster_vrt` is a lightweight SpatRaster object that points to all individual files without loading them all into memory.
-europe_raster_vrt <- rast(vrt_path)
-plot(europe_raster_vrt)
-crs(europe_raster_vrt) # on some computers, there might be a warning, can be ignored as long as crs looks good
-europe_raster_vrt$europe_mosaic
-
-## Load Point-Coordinate data
-# Make sure that track data and raster date have same projection
-track_data <- fread("./path/to/your/data.csv")  # red kite data
-track_data_sf <- st_as_sf(track_data, coords = c("Long", "Lat"), crs = 4326)  # change to spatial format
-st_crs(europe_raster_vrt)
-track_data_sf_repro <- st_transform(track_data_sf, crs = st_crs(europe_raster_vrt))
-st_crs(track_data_sf_repro)
-head(track_data_sf_repro$geometry)
+library(data.table, warn.conflicts = FALSE)   # only for fread() / fwrite(): much faster than read.csv() for large files
+source("corine_function_libs.r")              # path to the function file
 
 
-## Extract data from corine raster
-extracted_values <- terra::extract(europe_raster_vrt, track_data_sf_repro)
-track_data_sf_corine <- cbind(track_data_sf_repro, extracted_values)
+#### 1. Settings ####
 
-## check for missing values
-nrow(track_data_sf_corine[is.na(track_data_sf_corine$europe_mosaic),])
-#track_data_sf_corine<- track_data_sf_corine[!is.na(track_data_sf_corine$europe_mosaic),]
+# >>> ADJUST:
+# Your GPS data (CSV) and the file for the result.
+input_csv <- "path/to/your/tracking_data.csv"
+output_csv <- "path/to/your/tracking_data_landcover.csv"
+
+# >>> ADJUST:
+# Names of your longitude and latitude column (WGS84), in this order.
+coords_cols <- c(
+  "location_long",
+  "location_lat"
+)
+
+# >>> ADJUST:
+# Land-cover map: the FOLDER with the downloaded files (one year only) or ONE GeoTIFF.
+landcover_source <- "path/to/your/data/clcplus_2023"
+
+# >>> ADJUST:
+# OPTIONAL: combine the classes into your own groups.
+# LEFT: the CLCplus class (do not change these names).
+# RIGHT: your group name (any name you like, NA = no group).
+# The groups below are only an example.
+# No groups needed? Use: landcover_groups <- NULL
+landcover_groups <- c(
+  sealed = "sealed",
+  needle_leaved_trees = "forest",
+  broadleaved_deciduous_trees = "forest",
+  broadleaved_evergreen_trees = "forest",
+  low_growing_woody_plants = "open_land",
+  permanent_herbaceous = "open_land",
+  periodically_herbaceous = "open_land",
+  lichens_and_mosses = "open_land",
+  non_and_sparsely_vegetated = "open_land",
+  water = "water",
+  snow_and_ice = NA
+)
 
 
-## Reclassifying the corine labels (check metadata cataloque of CLC Backboune)
-# as an Example:
-track_data_sf_corine <- track_data_sf_corine %>%
-  mutate(corine_class = case_when(
-    europe_mosaic == 1 ~ "Sealed",
-    europe_mosaic == 2 ~ "Woody_needle_leaved_trees",
-    europe_mosaic == 3 ~ "Woody_broadleaved_deciduous_trees",
-    europe_mosaic == 4 ~ "Woody_broadleaved_evergreen_trees",
-    europe_mosaic == 5 ~ "Low-growing_woody_plants",
-    europe_mosaic == 6 ~ "Permanent_herbaceous",
-    europe_mosaic == 7 ~ "Periodically_herbaceous",
-    europe_mosaic == 8 ~ "Lichens_and_mosses",
-    europe_mosaic == 9 ~ "Non_and_sparsely_vegetated",
-    europe_mosaic == 10 ~ "Water",
-    europe_mosaic == 11 ~ "Snow_and_ice",
-    europe_mosaic == 253 ~ "Coastal_seawater_buffer",
-    europe_mosaic == 254 ~ "Outside_area",
-    europe_mosaic == 255 ~ "No_data",
-    TRUE ~ "Other"
-  )) 
+#### 2. Read the GPS data and open the map ####
 
-# optional: merge with tracking (to get original longitude and latitude values)
-track_data_corine <- track_data_sf_corine %>%
-  select(individual_local_identifier, timestamp, corine_class, corine_lut, europe_mosaic) %>% 
-  left_join(track_data,., by=c("ID_Variable", "timestamp_Variable"))
+track_data <- fread(input_csv)
 
-nrow(track_data_corine[is.na(track_data_corine$corine_class),]) #check for NA
+lc <- read_land_cover(landcover_source)
+lc
+
+## Optional: look at the map (shown at reduced resolution)
+# terra::plot(lc)
 
 
+#### 3. Annotate ####
+
+## New columns: landcover_code (raster value), landcover_class (class name, see clcplus_classes)
+## and landcover_group (your groups). The rows keep their order; no points are removed.
+track_data_landcover <- add_land_cover(
+  track_data,
+  lc,
+  coords_cols = coords_cols,
+  groups      = landcover_groups
+)
+
+## Check the result: number of points per class
+track_data_landcover %>%
+  count(landcover_class, sort = TRUE)
+
+
+#### 4. Save ####
+
+fwrite(track_data_landcover, output_csv)
